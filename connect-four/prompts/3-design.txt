@@ -1,0 +1,11 @@
+462 discs is right, but it's slow. Here RED has a forced win 9 discs away, and we run out of time long before we get there:
+
+. . . Y . . .
+. . . Y . . .
+. . . R . . .
+. . R R . . .
+. Y R Y . . .
+
+I want to stop early. Once we have a good column, give up on another one as soon as a single reply shows that it can't be better. The same goes for the replies. And nothing beats a win, so the first one we find is enough. For that it helps to meet good moves early, so on every level, for both sides, try the columns from the middle outwards: 3, 2, 4, 1, 5, 0, 6.
+
+Don't change any files yet. Show me what you'll pass down so it knows when to stop, the exact line where it stops, and what the score of a column we gave up on still tells us. Then stop and wait for me.

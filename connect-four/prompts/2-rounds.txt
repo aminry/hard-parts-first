@@ -1,0 +1,16 @@
+The tests pass, but two things are wrong. It wins, but it doesn't finish. Try this one with RED to move:
+
+. . . Y Y Y .
+. . . R R R .
+
+RED can win right now in column 2 or 6, and it plays 3, because it can still win later from there. And somebody had to pick the 3. Some wins are 9 discs away, nobody tells us how far, and we get 2 seconds per call.
+
+So don't pick a depth. Make it find_best_move(board, me, seconds=1.8), and look 1 disc ahead, then 2, then 3, and so on until the board is full. If a round finds a forced win, play it and stop. If a round says that every column loses, stop and play the column from the round before, because that one holds out longest. If time runs out halfway through a round, throw that round away and use the last one that finished. The board has to come back unchanged then too. Keep it plain for now: every round tries every column and every reply, and skips nothing. We'll make it faster after that.
+
+Keep the version with a fixed depth as simple_best_move(board, me, depth=3). Then add two tests. One is the board above, where 2 and 6 are both fine. In the other one it's YELLOW's turn:
+
+. R . . . . .
+. R . . . Y .
+. R R . . Y Y
+
+YELLOW loses whatever it does, but it should still block in column 1. Show me that simple_best_move gets both wrong, with depth 4 for the second one, and tell me how many discs the new one drops on the board in test_fills_the_gap.

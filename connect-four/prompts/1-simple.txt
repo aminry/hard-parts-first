@@ -1,0 +1,3 @@
+Implement find_best_move() in solver.py. Start simple: try every column, then every reply, then every answer to that, and so on. Add a depth argument for how many discs to look ahead, 3 by default. A win for the player we're choosing for scores 1, a win for the other side scores -1, and anything else is 0. Each side picks what's best for itself. If columns tie, take the one nearest the middle: 3, 2, 4, 1, 5, 0, 6.
+
+Use drop() and undo() instead of copying the board. Run the tests, then show me the score of every column for the board in test_fills_the_gap.
