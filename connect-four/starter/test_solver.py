@@ -17,11 +17,20 @@ class SolverTest(unittest.TestCase):
             Y Y Y . R . R""")
         self.assertEqual(find_best_move(board, "R"), 3)
 
-    def test_fills_the_gap(self):
+    def test_wins_with_the_third_disc(self):
         board = parse("""
             . . . Y . Y .
             . . . R . R .""")
         self.assertEqual(find_best_move(board, "R"), 4)
+
+    def test_wins_with_the_ninth_disc(self):
+        board = parse("""
+            . . . Y . . .
+            . . . Y . . .
+            . . . R . . .
+            . . R R . . .
+            . Y R Y . . .""")
+        self.assertEqual(find_best_move(board, "R"), 2)
 
 
 if __name__ == "__main__":

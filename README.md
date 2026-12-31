@@ -5,4 +5,4 @@ Each folder has the starter code, the prompts in the order they were sent, what 
 
 | Problem | Watch |
 | --- | --- |
-| [Connect Four](connect-four) | [video](https://youtu.be/wdRz1-iP_TA) |
+| [Connect Four](connect-four) | [video](https://youtu.be/-CPK3zgwVoE) |

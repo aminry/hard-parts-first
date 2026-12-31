@@ -1,189 +1,162 @@
 # The session
 
-Recorded with Claude Haiku 5.5 on 2026-12-30. The prompts and the answers are exactly as they were, mistakes included. If you send the same prompts, you'll get something close to it, not a copy.
+Recorded with Gemini Helium on 2026-12-31. The prompts and the answers are exactly as they were, mistakes included. If you send the same prompts, you'll get something close to it, not a copy.
 
-## 1. Simple
-
-**Prompt**
-
-```text
-Implement find_best_move() in solver.py. Start simple: try every column, then every reply, then every answer to that, and so on. Add a depth argument for how many discs to look ahead, 3 by default. A win for the player we're choosing for scores 1, a win for the other side scores -1, and anything else is 0. Each side picks what's best for itself. If columns tie, take the one nearest the middle: 3, 2, 4, 1, 5, 0, 6.
-
-Use drop() and undo() instead of copying the board. Run the tests, then show me the score of every column for the board in test_fills_the_gap.
-```
-
-**The agent**, after 28 seconds: edited `solver.py`, ran 1 test, 1 failed, ran 3 tests, none failed
-
-> `find_best_move()` is implemented in `solver.py`, and all three tests pass.
->
-> For the board in `test_fills_the_gap`, with `R` to move at depth 3, the column scores are:
->
-> | Column | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
-> |---|---|---|---|---|---|---|---|
-> | Score | 0 | 0 | 0 | 0 | **1** | 0 | 0 |
->
-> Column 4 wins because `R` makes three in a row on the bottom row, with both ends open. `Y` can block only one end, and `R` takes the other.
->
-> How it works:
-> - **Search:** Each side picks the move best for itself. `R` takes the maximum over its moves and `Y` the minimum. A win for `me` scores 1, a win for the other side scores -1, and everything else scores 0.
-> - **Board handling:** It uses `drop()` and `undo()` only, with `undo()` in a `finally` block, so the board is restored even if an exception is raised.
-> - **Ties:** Among equal scores, the column nearest the middle in `3, 2, 4, 1, 5, 0, 6` order wins.
-> - **Extra helper:** I added `column_scores(board, me, depth=3)`, which returns the score of each open column. That is how I produced the table above. `find_best_move` uses it internally.
-> - **Full board:** `find_best_move` returns `None` when no column is open. The spec didn't cover that case.
-> - **Depth 0:** It behaves like depth 1, since the column's own disc is always checked. I didn't add special handling.
->
-> Test output: `test_wins_now`, `test_blocks`, and `test_fills_the_gap` all pass. The project isn't a git repo, so I didn't commit anything.
-
-## 2. Rounds
+## 1. Ask
 
 **Prompt**
 
 ```text
-The tests pass, but two things are wrong. It wins, but it doesn't finish. Try this one with RED to move:
-
-. . . Y Y Y .
-. . . R R R .
-
-RED can win right now in column 2 or 6, and it plays 3, because it can still win later from there. And somebody had to pick the 3. Some wins are 9 discs away, nobody tells us how far, and we get 2 seconds per call.
-
-So don't pick a depth. Make it find_best_move(board, me, seconds=1.8), and look 1 disc ahead, then 2, then 3, and so on until the board is full. If a round finds a forced win, play it and stop. If a round says that every column loses, stop and play the column from the round before, because that one holds out longest. If time runs out halfway through a round, throw that round away and use the last one that finished. The board has to come back unchanged then too. Keep it plain for now: every round tries every column and every reply, and skips nothing. We'll make it faster after that.
-
-Keep the version with a fixed depth as simple_best_move(board, me, depth=3). Then add two tests. One is the board above, where 2 and 6 are both fine. In the other one it's YELLOW's turn:
-
-. R . . . . .
-. R . . . Y .
-. R R . . Y Y
-
-YELLOW loses whatever it does, but it should still block in column 1. Show me that simple_best_move gets both wrong, with depth 4 for the second one, and tell me how many discs the new one drops on the board in test_fills_the_gap.
+Read PROBLEM.md and the code. What are our options, simplest first? No code yet.
 ```
 
-**The agent**, after 77 seconds: edited `solver.py`, edited `test_solver.py`, ran 5 tests, none failed
+**The agent**, after 15 seconds
 
-> `find_best_move(board, me, seconds=1.8)` now works as you described, and `simple_best_move(board, me, depth=3)` is kept. All five tests pass.
+> I read PROBLEM.md, board.py, solver.py, and test_solver.py.
 >
-> **Where `simple_best_move` goes wrong**
-> - RED board, depth 3: it plays **3**. Column 3 scores 1 there, and the tie-break puts 3 first. The win is in column 2 or 6. The new `find_best_move` plays **2**.
-> - YELLOW board, depth 4: every column scores -1, so the tie-break plays **3**. It should block in column 1. The new `find_best_move` plays **1**.
+> The core requirement is **exact distance-to-outcome** (soonest forced win, longest forced loss, otherwise any non-losing move) within **2 seconds** in pure Python, including hidden boards where the win is many moves deep. test_solver.py already has a 9-ply win (`test_wins_with_the_ninth_disc`).
 >
-> **test_fills_the_gap**
-> - `find_best_move` drops **462 discs** in total across rounds 1–3, with `drop()` counted as one disc each.
-> - It finds the win in column 4 at round 3 and stops. The search takes about 1 ms.
-> - The board is unchanged afterwards.
+> Here are our options, simplest first:
 >
-> **Other things you should know**
-> - The original `test_blocks` runs until the 1.8-second limit. Y has a threat that is not a forced win or loss within the rounds it reaches, so the search never stops early. It still plays the right move (3). The suite takes about 1.8 seconds because of this test.
-> - The YELLOW block test returns in about 6 ms. Round 4 is the first round where every column loses, so it plays the column from round 3, which is 1.
-> - The RED test accepts either 2 or 6, since both win.
-> - If the clock runs out during round 1, which should never happen in practice, the code plays the most central open column.
-> - A full board returns `None`.
-> - The rounds use the plain full search with no pruning or caching, as you asked. Running the search to the end of the game will be slow until we speed it up.
+> 1. **Plain Negamax (exact score by moves remaining)**
+>    - Score wins/losses by remaining discs (e.g. `+(empty_cells + 1)` / `-(empty_cells + 1)`), draws as `0`.
+>    - Simplest possible code and trivially guarantees soonest win / longest loss.
+>    - Too slow: explores up to $7^d$ nodes, so it will blow past 2s on 9+ ply boards.
+>
+> 2. **Negamax + Alpha-Beta + Center-First Ordering**
+>    - Add alpha-beta pruning and try columns in `(3, 2, 4, 1, 5, 0, 6)` order.
+>    - Small code bump, huge speedup over plain negamax.
+>    - Still uses `board.py`'s list-of-lists and `just_won` loop, and re-explores transpositions, so deep hidden boards (12+ plies) are still likely to time out.
+>
+> 3. **Alpha-Beta + Transposition Table (TT) + Forced-Move Shortcuts**
+>    - Cache positions with exact / lower-bound / upper-bound scores (relative to remaining cells so distance-to-outcome stays exact).
+>    - Check for immediate wins (and ignore non-winning moves when the opponent has an immediate win).
+>    - Handles much deeper midgame boards, though Python dict overhead and `board.py` list operations still limit raw node speed.
+>
+> 4. **Bitboards + Alpha-Beta / Null-Window Search + TT + Threat Ordering**
+>    - Keep `board.py` untouched; internally convert the board once into two 49-bit Python integers (`position`, `mask`).
+>    - Makes win detection, move make/undo, threat detection, and TT keying (including left-right mirror symmetry) all fast bit ops.
+>    - Order moves by winning-threat count and skip moves that hand the opponent a win directly above.
+>    - Optionally narrow the score window via null-window search (binary search on the exact score, the standard Pascal Pons solver approach) so pruning is much stronger.
+>    - Most code of the realistic options, but very reliable under 2s for deep hidden boards in pure Python.
+>
+> 5. **Iterative Deepening / Time-Guarded Fallback (addon to #3 or #4)**
+>    - Useful if near-empty boards appear in hidden tests: search ply-by-ply for exact wins/losses within the 2s budget and avoid losing moves if a full solve times out.
+>
+> **Recommendation:** Option **4** (bitboards + TT + threat ordering + null-window search) is the sweet spot for this problem's 2s limit and "many moves away" warning. If you want to start smaller first, Option **3** is a quick stepping stone, though it's more likely to struggle on the hardest hidden boards. Which direction do you want to take?
 
-## 3. Design
+## 2. Simple
 
 **Prompt**
 
 ```text
-462 discs is right, but it's slow. Here RED has a forced win 9 discs away, and we run out of time long before we get there:
-
-. . . Y . . .
-. . . Y . . .
-. . . R . . .
-. . R R . . .
-. Y R Y . . .
-
-I want to stop early. Once we have a good column, give up on another one as soon as a single reply shows that it can't be better. The same goes for the replies. And nothing beats a win, so the first one we find is enough. For that it helps to meet good moves early, so on every level, for both sides, try the columns from the middle outwards: 3, 2, 4, 1, 5, 0, 6.
-
-Don't change any files yet. Show me what you'll pass down so it knows when to stop, the exact line where it stops, and what the score of a column we gave up on still tells us. Then stop and wait for me.
+Build the simplest one, but only look a few discs ahead. Which tests fail, and why?
 ```
 
-**The agent**, after 36 seconds
+**The agent**, after 11 seconds: edited `solver.py`, ran 4 tests, 1 failed
 
-> I haven't changed any files. Here's the plan.
+> I implemented plain negamax with `MAX_DEPTH = 4` in solver.py (wins score `depth`, losses score `-depth`, unresolved/draw positions at the horizon score `0`).
 >
-> **What gets passed down**
+> Running `python3 -m unittest -v` (0.020s):
 >
-> Each call receives a window `(alpha, beta)`, both from RED's point of view:
-> - `alpha` is the best score RED can already guarantee at this point in the search. It starts at -1.
-> - `beta` is the score RED can hold YELLOW to. It starts at 1.
+> - `test_wins_now` — **pass** (win is 1 disc away, within depth 4)
+> - `test_blocks` — **pass** (opponent's threat is 2 discs away, within depth 4)
+> - `test_wins_with_the_third_disc` — **pass** (win is 3 discs away, within depth 4)
+> - `test_wins_with_the_ninth_disc` — **FAIL** (`0 != 2`)
 >
-> Each call also gets `plies` and `deadline`, as now. The round loop keeps `alpha` as the best column so far, so every later column is searched with that window.
+> **Why it fails:**
+> In `test_wins_with_the_ninth_disc`, the forced win is 9 discs ahead, past the 4-disc horizon. Within 4 plies, neither player can force a win, so every column scores `0` (tie), and the solver falls back to the first open column (`0`) instead of `2`.
+
+## 3. Further
+
+**Prompt**
+
+```text
+How can it see further in 2 seconds? No bitboards and no cache, I have to explain it. Build it.
+```
+
+**The agent**, after 32 seconds: edited `solver.py`, ran 4 tests, none failed
+
+> Updated solver.py with no bitboards and no cache. All 4 tests pass in **0.100s**:
 >
-> **Where it stops**
->
-> The stop is in `_best`, in the loop over replies. Columns are tried in the order 3, 2, 4, 1, 5, 0, 6 at every level:
->
-> ```python
-> for col in middle_out(board):
->     value = _score_column(board, col, me, to_move, plies, deadline, alpha, beta)
->     if to_move == me:
->         alpha = max(alpha, value)
->         if alpha >= beta:
->             break              # RED found a win (1), nothing beats it
->     else:
->         beta = min(beta, value)
->         if beta <= alpha:
->             break              # this reply is no better than RED's best so far: give up
-> return alpha if to_move == me else beta
+> ```
+> test_blocks ... ok
+> test_wins_now ... ok
+> test_wins_with_the_ninth_disc ... ok
+> test_wins_with_the_third_disc ... ok
+> Ran 4 tests in 0.100s — OK
 > ```
 >
-> The `beta <= alpha` line gives up a column after one reply. The `alpha >= beta` line stops at the first win, and the round loop stops there too.
+> ### The 4 ideas (easy to explain)
 >
-> **What a given-up column's score tells us**
+> 1. **Alpha-beta pruning:** Stop exploring a column as soon as it can't beat an option you already found. It gives the exact same answer as negamax while skipping huge subtrees.
+> 2. **Center-first column order (`3, 2, 4, 1, 5, 0, 6`):** Connect Four lines run through the middle more often, so trying center columns first finds strong moves early and makes alpha-beta prune much harder.
+> 3. **Immediate win / forced block shortcuts:**
+>    - If you can win on this move, return `empty` (more empty cells left = sooner win).
+>    - If the opponent has **two** immediate winning columns, you lose next turn (`-(empty - 1)`)—stop.
+>    - If the opponent has **one** immediate winning column, you *must* block it—skip every other column.
+> 4. **Iterative deepening with a 1.9s deadline:** Search depth `1, 2, 3, ...` instead of guessing a fixed depth. It stops at the first depth that finds a forced win or forced loss (guaranteeing soonest win / longest holdout), and if time runs out on a huge board, it returns the best move from the last completed depth.
 >
-> It's a bound, not an exact score. It says the column is at most the best column found so far, so it can't win the choice. It doesn't say what the column is worth.
->
-> Three things stay exact despite the pruning:
-> - **Forced win:** a pruned column can't be a win. If it were, RED would already have stopped.
-> - **Every column loses:** the best column's score is exact. A pruned column is bounded by that score, and the lowest possible score is -1, so a pruned column in an all-loss round is exactly -1.
-> - **Tie-break:** pruning on `<=` means a column that only ties the best is dropped. Because columns are tried middle-out, the earlier, more central column keeps the tie, as in `_pick` now.
->
-> **Choices I'd make**
-> - `simple_best_move` stays unpruned, so it remains the baseline the new search is checked against.
-> - Pruning changes how fast the search runs, not which column it returns. I'd check that on the test boards and the new 9-disc board.
-> - I haven't measured the new board yet. Pruning typically cuts the work a lot, but I can't say from here whether it reaches the 9-disc win within 1.8 seconds. The next step is to measure that.
->
-> Waiting for your go-ahead before I edit `solver.py`.
+> `board.py` is untouched, and `board` is always restored via `undo`.
 
-## 4. Build
+## 4. Check
 
 **Prompt**
 
 ```text
-That looks right. Go ahead, and keep simple_best_move as it is. Run the tests, and tell me how many discs find_best_move drops on the gap board now. That should be 92. It should play column 2 on the board with the win 9 discs away.
-
-Then compare the new search with the old one on 200 random boards, once at each depth from 1 to 4, without the timer. Don't just check that the best scores match. Take the column the new one picks, score it with the old one, and check that no other column scores higher.
-
-Now break it on purpose. Score all the columns from left to right, still passing the best so far down as the limit, and then take the highest score, nearest the middle if there's a tie. Show me what that plays here with RED to move, looking 2 ahead, and which of your two checks notices:
-
-. . R R . . .
-. . Y Y Y R .
-
-Then put it back, keep this board as a test, and check that the board comes back unchanged when find_best_move runs out of time.
+How do we know it's right? Compare it with the slow version, on boards like the ones in the tests.
 ```
 
-**The agent**, after 148 seconds: edited `solver.py`, ran 5 tests, none failed, edited `test_solver.py`, ran 8 tests, none failed
+**The agent**, after 20 seconds
 
-> The pruned search is in `solver.py`, and all 8 tests pass. `simple_best_move` is unchanged.
+> We can verify it with **differential testing**: run the simple, unpruned negamax (no alpha-beta, no center-first ordering, no threat shortcuts) side-by-side against solver.py and check that scores and chosen moves match.
 >
-> - **Gap board:** `find_best_move` drops **92** discs and plays column 4.
-> - **Nine-discs-away board:** it plays **column 2** in 0.05 s.
-> - **Random boards:** I compared the new search with the unpruned one on 200 random boards at depths 1 to 4, which is 800 checks. Both checks passed every time: the best score matched, and the picked column scored as high as any column under the unpruned search.
+> I ran a one-off comparison script (without changing any repo files). Results:
 >
-> **The broken version**
+> 1. **Test-file boards (`_negamax` exact score agreement, depths 1–5):**
+>    - `wins_now`: OK
+>    - `blocks`: OK
+>    - `wins_3rd`: OK
+>    - `wins_9th`: OK
+> 2. **50 random midgame boards × depths 1–4 (200 checks):** `0 mismatches`
+> 3. **40 random near-endgame boards (33–39 discs played, full exact solve):** `find_best_move` matched the slow solver's optimal score on all 40 (`0 mismatches`), with `board` unchanged after every call.
+> 4. **Timings for `find_best_move` on the test boards:**
+>    - `wins_now`: col `3` in **0.01 ms**
+>    - `blocks`: col `3` in **0.67 ms**
+>    - `wins_3rd`: col `4` in **0.38 ms**
+>    - `wins_9th`: col `2` in **96.17 ms**
 >
-> I scored the columns left to right, with the best-so-far passed down as the limit, then took the highest score with ties going to the middle. On the RED board looking 2 ahead, it plays **column 3**. Column 3 is actually a loss (-1), while column 1 holds a draw (0).
+> **What this proves—and what it doesn't:**
+> - Within the depths the slow solver can reach, our pruning, ordering, and threat shortcuts don't change the exact score or miss the best move.
+> - It does **not** guarantee we'll beat the 2s limit on hidden boards deeper than ~9–11 plies; `wins_9th` already takes ~96 ms without a cache or bitboards, and iterative deepening stops at 1.9s if a board is too deep.
+
+## 5. Doubt
+
+**Prompt**
+
+```text
+What could still be wrong that this check can't see? Look for it, and fix what you find.
+```
+
+**The agent**, after 36 seconds: edited `solver.py`, ran 4 tests, none failed
+
+> I found a real bug that the differential test never triggered because none of those boards timed out:
 >
-> - **Best-score check:** passes. It reports column 3 at 0, which equals the best score, so the score comparison can't see the problem.
-> - **Picked-column check:** fails. Scored with the unpruned search, column 3 is -1 and column 1 is 0. This is the check that catches it.
+> ### 1. `_Timeout` corrupted `board` (fixed)
+> When `time.monotonic() >= deadline` raised `_Timeout` deep in `_negamax`, Python unwound the call stack **skipping every `undo(board, col)`**. On an empty board, that returned with **12 stray discs left on the caller's board**:
+> ```
+> Empty board: returned col=3 in 1.900s
+> Board mutated? True
+>   Discs left behind: 12 -> [[], ['Y'], ['Y', 'R'], ['R', 'R', 'Y', 'R', 'R', 'R'], [], ['Y', 'Y'], ['Y']]
+> ```
+> **Fix:** Wrapped the recursive calls in `try: ... finally: undo(board, col)` in both `_negamax` and `_search_root`.
 >
-> Across the 200 random boards, the broken version gives 0 best-score failures and 23 picked-column failures. So the picked-column check is the one that catches it.
+> ### 2. Redundant root threat loop (cleaned up)
+> `_search_root` returned `(threats[0], 0)` whenever the opponent had a single immediate threat, which caused `find_best_move` to needlessly re-run `depth = 1..empty`. Immediate wins and opponent threats are now checked once at the top of `find_best_move`.
 >
-> The cause is in my plan. When a column is given up, its value is clamped to the best score so far, so it can show up as a tie. Middle-out order makes that harmless, since the earlier, more central column keeps the tie. Left-to-right order breaks it, and the middle-first tie-break then picks the given-up column. The real search uses middle-out order, so it isn't affected.
+> ### Verification
+> - `python3 -m unittest -v`: all 4 tests pass in **0.100s**.
+> - Empty-board timeout test: `col=3 in 1.900s, mutated=False`.
 >
-> I broke the search only inside a throwaway process, so `solver.py` was never changed. The real search plays column 1 on this board at any depth I tested, including with a 30-second limit.
->
-> **Tests**
-> - **Column 1 on the 2-ahead board:** `test_plays_column_1_here`. Your 2-ahead board is kept as a test. `test_board_is_unchanged_when_out_of_time` runs it with a 1 ms limit and checks the board is restored. In my run, that cut off round 4 after 223 drops, so the restore path really ran.
-> - **Column 2 on the 9-away board:** `test_wins_nine_discs_away`. I added this one because you stated the expected move. Say if you'd rather not keep it.
->
-> The 1 ms limit only exercises the cut-off path if the search doesn't finish in time. On a faster machine it could finish early. The board still comes back unchanged, so the test still passes, but it would stop testing the cut-off path.
+> ### What's still unfixed by design
+> Without bitboards or a cache, boards with a forced win/loss deeper than what alpha-beta can reach in `1.9s` (typically ~10–12+ plies depending on branching) will still hit `_Timeout` and fall back to the last completed depth's move—which only knows no win/loss happens within that shallower depth. If the hidden test suite has deep forced wins, we'll need the transposition table and/or bitboards we ruled out earlier.

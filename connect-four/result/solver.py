@@ -1,126 +1,126 @@
 import time
 
-from board import drop, just_won, open_columns, other, undo, WIDTH, HEIGHT
+from board import HEIGHT, WIDTH, drop, just_won, other, undo
 
-TIE_ORDER = [3, 2, 4, 1, 5, 0, 6]
+CENTER_ORDER = (3, 2, 4, 1, 5, 0, 6)
+TIME_LIMIT = 1.9
 
 
-class _OutOfTime(Exception):
+class _Timeout(Exception):
     pass
 
 
-def _score_column(board, col, me, to_move, plies, deadline):
-    """Score for `me` of dropping `to_move` into `col`, looking `plies` discs ahead (this one included)."""
-    if deadline is not None and time.monotonic() > deadline:
-        raise _OutOfTime()
-    drop(board, col, to_move)
-    try:
-        if just_won(board, col):
-            return 1 if to_move == me else -1
-        if plies <= 1 or not open_columns(board):
-            return 0
-        return _best(board, me, other(to_move), plies - 1, deadline)
-    finally:
-        undo(board, col)
-
-
-def _best(board, me, to_move, plies, deadline):
-    """Score for `me` when `to_move` plays next: `to_move` picks the column best for itself."""
-    scores = [_score_column(board, col, me, to_move, plies, deadline) for col in open_columns(board)]
-    if not scores:
-        return 0
-    return max(scores) if to_move == me else min(scores)
-
-
-def _round(board, me, plies, deadline=None):
-    """Maps each open column to its score for `me`, looking `plies` discs ahead."""
-    return {col: _score_column(board, col, me, me, plies, deadline) for col in open_columns(board)}
-
-
-def _pick(scores):
-    """The best-scoring column. Ties go to the column nearest the middle."""
-    # max() returns the first best column it meets, so walking TIE_ORDER breaks ties toward the middle.
-    return max((col for col in TIE_ORDER if col in scores), key=lambda col: scores[col])
-
-
 def _ordered_columns(board):
-    """Open columns, from the middle outwards."""
-    return [col for col in TIE_ORDER if len(board[col]) < HEIGHT]
+    return [col for col in CENTER_ORDER if len(board[col]) < HEIGHT]
 
 
-def _pruned_score(board, col, me, to_move, plies, deadline, alpha, beta):
-    """Alpha-beta version of _score_column. alpha/beta are bounds for `me`, from its point of view."""
-    if deadline is not None and time.monotonic() > deadline:
-        raise _OutOfTime()
-    drop(board, col, to_move)
-    try:
-        if just_won(board, col):
-            return 1 if to_move == me else -1
-        if plies <= 1 or not open_columns(board):
-            return 0
-        return _pruned_best(board, me, other(to_move), plies - 1, deadline, alpha, beta)
-    finally:
+def _negamax(board, player, depth, empty, alpha, beta, deadline):
+    if time.monotonic() >= deadline:
+        raise _Timeout
+
+    cols = _ordered_columns(board)
+    if depth == 0 or not cols:
+        return 0
+
+    # 1. If we can win right now, take it (larger `empty` means sooner win).
+    for col in cols:
+        drop(board, col, player)
+        won = just_won(board, col)
         undo(board, col)
+        if won:
+            return empty
 
+    if depth == 1:
+        return 0
 
-def _pruned_best(board, me, to_move, plies, deadline, alpha, beta):
-    for col in _ordered_columns(board):
-        value = _pruned_score(board, col, me, to_move, plies, deadline, alpha, beta)
-        if to_move == me:
-            alpha = max(alpha, value)
-            if alpha >= beta:
-                break  # a win for me: nothing beats it
-        else:
-            beta = min(beta, value)
-            if beta <= alpha:
-                break  # this reply is no better for me than my best column so far: give up
-    return alpha if to_move == me else beta
+    # 2. If the opponent has immediate winning moves, we must block (or we lose next turn).
+    opp = other(player)
+    threats = []
+    for col in cols:
+        drop(board, col, opp)
+        opp_won = just_won(board, col)
+        undo(board, col)
+        if opp_won:
+            threats.append(col)
+            if len(threats) == 2:
+                return -(empty - 1)
 
+    if threats:
+        cols = threats
 
-def _pruned_round(board, me, plies, deadline=None):
-    """Maps each column searched to its score for `me`. A column given up on holds a bound: at most the
-    best score found before it. Stops early at a win. The board is unchanged afterwards."""
-    scores = {}
-    alpha, beta = -1, 1
-    for col in _ordered_columns(board):
-        value = _pruned_score(board, col, me, me, plies, deadline, alpha, beta)
-        scores[col] = value
-        alpha = max(alpha, value)
-        if alpha >= beta:
-            break
-    return scores
-
-
-def simple_best_move(board, me, depth=3):
-    """Fixed-depth version: looks `depth` discs ahead. The board is unchanged afterwards."""
-    scores = _round(board, me, depth)
-    if not scores:
-        return None
-    return _pick(scores)
-
-
-def find_best_move(board, me, seconds=1.8):
-    """The column that `me` ("R" or "Y") should play. The board has to be unchanged afterwards.
-
-    Searches one disc ahead, then two, then three, and so on, until the board is full or time runs out.
-    A round that finds a forced win ends the search with that win. A round where every column loses
-    plays the column from the round before. A round cut off by the clock is thrown away.
-    """
-    deadline = time.monotonic() + seconds
-    empty = WIDTH * HEIGHT - sum(len(column) for column in board)
-    last_choice = None
-    for plies in range(1, empty + 1):
+    # 3. Search remaining moves with alpha-beta pruning.
+    best = -empty
+    for col in cols:
+        drop(board, col, player)
         try:
-            scores = _pruned_round(board, me, plies, deadline)
-        except _OutOfTime:
+            score = -_negamax(board, opp, depth - 1, empty - 1, -beta, -alpha, deadline)
+        finally:
+            undo(board, col)
+        if score > best:
+            best = score
+        if score > alpha:
+            alpha = score
+            if alpha >= beta:
+                break
+    return best
+
+
+def _search_root(board, me, depth, empty, deadline, cols):
+    opp = other(me)
+    best_col = cols[0]
+    best_score = -empty - 1
+    alpha = -empty - 1
+    beta = empty + 1
+
+    for col in cols:
+        drop(board, col, me)
+        try:
+            score = -_negamax(board, opp, depth - 1, empty - 1, -beta, -alpha, deadline)
+        finally:
+            undo(board, col)
+        if score > best_score:
+            best_score = score
+            best_col = col
+        if score > alpha:
+            alpha = score
+    return best_col, best_score
+
+
+def find_best_move(board, me):
+    """Return the column (0 to 6) that `me` ("R" or "Y") should play. Leaves `board` unchanged."""
+    cols = _ordered_columns(board)
+    for col in cols:
+        drop(board, col, me)
+        won = just_won(board, col)
+        undo(board, col)
+        if won:
+            return col
+
+    opp = other(me)
+    threats = []
+    for col in cols:
+        drop(board, col, opp)
+        opp_won = just_won(board, col)
+        undo(board, col)
+        if opp_won:
+            threats.append(col)
+            if len(threats) == 2:
+                return threats[0]
+    if threats:
+        return threats[0]
+
+    deadline = time.monotonic() + TIME_LIMIT
+    empty = WIDTH * HEIGHT - sum(len(col) for col in board)
+    best_col = cols[0]
+
+    for depth in range(1, empty + 1):
+        try:
+            col, score = _search_root(board, me, depth, empty, deadline, cols)
+        except _Timeout:
             break
-        choice = _pick(scores)
-        if scores[choice] == 1:
-            return choice
-        if all(score == -1 for score in scores.values()) and last_choice is not None:
-            return last_choice
-        last_choice = choice
-    if last_choice is None and empty > 0:
-        # Not even one round finished in time: play the most central open column.
-        last_choice = next(col for col in TIE_ORDER if len(board[col]) < HEIGHT)
-    return last_choice
+        best_col = col
+        if score != 0:
+            # First depth with a forced win or forced loss gives the soonest outcome.
+            break
+
+    return best_col
