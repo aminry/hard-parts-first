@@ -1,0 +1,1 @@
+Makes sense. Build both functions, as simple as you can, and run the tests.

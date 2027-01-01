@@ -2,7 +2,9 @@
 
 The prompts and the code from the AI coding videos on [Hard Parts First](https://www.youtube.com/@hardpartsfirst).
 Each folder has the starter code, the prompts in the order they were sent, what the agent answered, and the code it had at the end.
+If a video doesn't open yet, it's coming out soon.
 
 | Problem | Watch |
 | --- | --- |
 | [Connect Four](connect-four) | [video](https://youtu.be/-CPK3zgwVoE) |
+| [Route Planner](route-planner) | [video](https://youtu.be/EksbrdIwvSs) |

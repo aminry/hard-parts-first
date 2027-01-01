@@ -1,0 +1,1 @@
+Read PROBLEM.md and the code. Would Dijkstra work here, and how? Show me on a small example. No code yet.
