@@ -1,0 +1,1 @@
+How do we know it's still right? Can you check all the rules and compare with the slow one on small random orders?

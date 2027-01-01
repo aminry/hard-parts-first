@@ -1,0 +1,1 @@
+Let's start with the simplest one that's always right, even if it's slow, so I can follow it, and run the tests.

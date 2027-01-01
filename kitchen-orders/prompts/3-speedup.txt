@@ -1,0 +1,1 @@
+How does that hold up on a full table? Speed it up with one simple idea I can explain, and test it.

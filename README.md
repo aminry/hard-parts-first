@@ -7,5 +7,6 @@ If a video doesn't open yet, it's coming out soon.
 | Problem | Watch |
 | --- | --- |
 | [Connect Four](connect-four) | [video](https://youtu.be/-CPK3zgwVoE) |
+| [Kitchen Orders](kitchen-orders) | [video](https://youtu.be/S0jBZjkVLAk) |
 | [Route Planner](route-planner) | [video](https://youtu.be/EksbrdIwvSs) |
 | [Task Scheduler](task-scheduler) | [video](https://youtu.be/nNc4C2tsnbk) |

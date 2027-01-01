@@ -1,0 +1,1 @@
+Look at PROBLEM.md and the code. What are our options, simplest first? Show me on a small example. No code yet.
