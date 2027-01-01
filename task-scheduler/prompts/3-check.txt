@@ -1,0 +1,1 @@
+These tests barely check the plan. Can you check all the rules, and compare with the best possible plan on small random projects?

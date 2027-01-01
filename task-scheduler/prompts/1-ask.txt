@@ -1,0 +1,1 @@
+Look at PROBLEM.md and the starter files. Is this topological sort for both functions? Show me a small example first, no code yet.

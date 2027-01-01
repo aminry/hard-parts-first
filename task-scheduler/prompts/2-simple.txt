@@ -1,0 +1,1 @@
+Makes sense. Build a simple version first, it doesn't have to be perfect yet, and run the tests.

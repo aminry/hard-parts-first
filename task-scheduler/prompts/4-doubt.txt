@@ -1,0 +1,1 @@
+Let's keep it simple, I have to explain it. What weird or big inputs could break it? Try some and fix what you find.

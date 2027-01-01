@@ -8,3 +8,4 @@ If a video doesn't open yet, it's coming out soon.
 | --- | --- |
 | [Connect Four](connect-four) | [video](https://youtu.be/-CPK3zgwVoE) |
 | [Route Planner](route-planner) | [video](https://youtu.be/EksbrdIwvSs) |
+| [Task Scheduler](task-scheduler) | [video](https://youtu.be/nNc4C2tsnbk) |
