@@ -1,0 +1,1 @@
+Good start. How close is that to optimal? Compare it with a slow exact version on small random boards.

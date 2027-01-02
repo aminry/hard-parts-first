@@ -1,0 +1,1 @@
+Read PROBLEM.md and the code. Does 3-Sum work here? If not, what are our simple options, and which would you pick? Show me on a small example. No code yet.

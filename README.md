@@ -6,6 +6,7 @@ If a video doesn't open yet, it's coming out soon.
 
 | Problem | Watch |
 | --- | --- |
+| [Card Game](card-game) | [video](https://youtu.be/Xpnp-gAJrIA) |
 | [Connect Four](connect-four) | [video](https://youtu.be/-CPK3zgwVoE) |
 | [Kitchen Orders](kitchen-orders) | [video](https://youtu.be/S0jBZjkVLAk) |
 | [Route Planner](route-planner) | [video](https://youtu.be/EksbrdIwvSs) |
