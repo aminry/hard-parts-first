@@ -7,6 +7,7 @@ Given a dictionary of words with frequencies and a misspelled query like "tabe",
 Then we walk through a real AI coding interview in four short prompts (89 words total): testing our own guess before writing code, building it simply, checking the fast version against a slow scan on 2,500 random queries, and pushing it to 100,000 words where memory blows up until a seven-letter prefix cut brings it down, plus how to defend that seven-letter cut, compare tries against BK-trees, and support adjacent swaps with Damerau-Levenshtein.
 
 - [Watch the video](https://youtu.be/3imlz8Jh5Tw)
+- [The whiteboard](https://diagramroom.com/r/Tv0_cy4rS3eYGNKp4Uh_lw), also as a file for Excalidraw: [whiteboard.excalidraw](whiteboard.excalidraw)
 
 ## Try it yourself
 
