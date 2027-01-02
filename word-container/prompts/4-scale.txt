@@ -1,0 +1,1 @@
+Those were all small lists. What could still break at scale, or on something they missed? Try it, and fix what breaks without complicating it.

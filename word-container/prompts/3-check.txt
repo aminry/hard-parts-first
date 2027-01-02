@@ -1,0 +1,1 @@
+Those starter tests aren't much. Can you compare it with a simple slow version on small random word lists?
