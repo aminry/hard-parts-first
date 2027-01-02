@@ -1,0 +1,1 @@
+How do we know it's right? Compare it with a slow version that tries every subset, on small random lists.

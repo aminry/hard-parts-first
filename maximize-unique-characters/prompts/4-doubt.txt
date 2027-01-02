@@ -1,0 +1,1 @@
+What could still break or get slow on weird inputs or big lists? Try a few and fix what you find, keeping it simple.
