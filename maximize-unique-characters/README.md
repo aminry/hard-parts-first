@@ -5,6 +5,7 @@ Pick non-overlapping words to cover the most unique letters (the general form of
 Write max_unique(words, alphabet) to return a subset of words that lights up the most letter tiles with no shared letters. We start with the simplest version that works, biggest word first, and wizard plus bus stops at 9 while blocking five other words. Why doesn't sorting by fewest conflicts fix it either? How does backtracking find 11 in 17 placements, and why does a remaining-sum ceiling still waste every branch after draw? How does a suffix-union ceiling packed into one bitmask cut 17 placements down to 5, and on an 80-word list over A to Z cut 88,691 down to 2,543? Then we take the same problem into a real four-prompt AI coding session (87 words total): ask before coding, build a 60-line simple version, verify it against brute force on 511 cases, and push until big inputs break it. Even after all 511 small checks pass, 1,200 single-letter words hit RecursionError and 200 three-letter words time out chasing 26 when only 24 is possible, fixed in 76 lines with an explicit stack, compatible-only filtering, and a greatest-common-divisor ceiling.
 
 - [Watch the video](https://youtu.be/Muo6dkBPRws)
+- [The whiteboard](https://diagramroom.com/r/sznzxbe1NLmpO_wI9FaC5w), also as a file for Excalidraw: [whiteboard.excalidraw](whiteboard.excalidraw)
 
 ## Try it yourself
 
