@@ -6,6 +6,7 @@ If a video doesn't open yet, it's coming out soon.
 
 | Problem | Watch |
 | --- | --- |
+| [Battleship](battleship) | [video](https://youtu.be/Hhi8yajJdSY) |
 | [Card Game](card-game) | [video](https://youtu.be/Xpnp-gAJrIA) |
 | [Connect Four](connect-four) | [video](https://youtu.be/-CPK3zgwVoE) |
 | [Kitchen Orders](kitchen-orders) | [video](https://youtu.be/9xEH5tNXiiY) |

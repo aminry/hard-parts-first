@@ -1,0 +1,1 @@
+Read PROBLEM.md and the code. Would hunt and target be enough here, or what are our simple options? Show me on a small example. No code yet.

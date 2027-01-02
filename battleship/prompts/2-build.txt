@@ -1,0 +1,1 @@
+Makes sense. Build the strongest option if it's still easy to explain, and run the tests.
