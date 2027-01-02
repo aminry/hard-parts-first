@@ -6,7 +6,7 @@ If you came for LeetCode's Task Scheduler (cooldown between equal tasks), this i
 
 Then we play through the AI coding interview in four short prompts: checking topological sort on a four-job example before writing any code, building a simple critical-path scheduler with three heaps, checking every rule and comparing against an exact search on 250 small random projects (which catches a four-job case finishing at 6 hours instead of 5), and stress-testing weird and huge inputs (which catches ten million workers allocated for five jobs and fixes it in one line), before two interview follow-ups.
 
-- [Watch the video](https://youtu.be/nNc4C2tsnbk)
+- [Watch the video](https://youtu.be/_dfo2smCoPE)
 - [The whiteboard](https://diagramroom.com/r/Pc0nTwP4-7hzc79FEh7NtQ), also as a file for Excalidraw: [whiteboard.excalidraw](whiteboard.excalidraw)
 
 ## Try it yourself
