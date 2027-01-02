@@ -5,6 +5,7 @@ Word Container in an AI coding interview: pairs, hash sets, and tries each break
 Given a list of words, return every word that contains a strictly shorter word from the list as a substring, keeping input order. Why does checking every pair fall over at 10,000 words? Why does slicing substrings into a hash set flip from winning to losing on long words? Why does a plain trie stop dead ends fast and still collapse on shared prefixes? How does Aho-Corasick simplify to one flag per node here, why is the BFS failure-link loop still O(S), and why does adding "party" make "depart" vanish if you only check one hop? We climb all four versions on one 6-word list, trace the bug, run a real four-prompt AI session where small tests turn green while peak memory hits 146.7 MB, and finish with two interview follow-ups.
 
 - [Watch the video](https://youtu.be/sBrEOl5k9C8)
+- [The whiteboard](https://diagramroom.com/r/6R-vP3JLbtrOTw19H5LhDw), also as a file for Excalidraw: [whiteboard.excalidraw](whiteboard.excalidraw)
 
 ## Try it yourself
 
