@@ -11,4 +11,5 @@ If a video doesn't open yet, it's coming out soon.
 | [Kitchen Orders](kitchen-orders) | [video](https://youtu.be/S0jBZjkVLAk) |
 | [Maximize Unique Characters](maximize-unique-characters) | [video](https://youtu.be/Muo6dkBPRws) |
 | [Route Planner](route-planner) | [video](https://youtu.be/EksbrdIwvSs) |
+| [Spell Checker](spell-checker) | [video](https://youtu.be/3imlz8Jh5Tw) |
 | [Task Scheduler](task-scheduler) | [video](https://youtu.be/nNc4C2tsnbk) |

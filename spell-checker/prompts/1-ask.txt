@@ -1,0 +1,1 @@
+Read PROBLEM.md and the code. Instead of scanning, can we try every edit of the query? If not, what would work that I can explain? Show me a small example, no code yet.

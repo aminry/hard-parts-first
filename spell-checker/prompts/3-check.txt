@@ -1,0 +1,1 @@
+How do we know it's right? Can you compare it with a slow version that checks every word on small random dictionaries?
